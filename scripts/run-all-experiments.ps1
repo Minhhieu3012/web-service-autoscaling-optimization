@@ -210,7 +210,7 @@ function EffectiveMaxVus([string]$endpoint) {
     if ($endpoint -eq 'queue') { return $QueueMaxVus } else { return $MaxVus }
 }
 function Fingerprint([string]$policy,[string]$scenario,[string]$endpoint) {
-    $scriptPath = if ($scenario -eq 'fault') { Join-Path $root 'load-tests/fault-safe-workload.js' } else { Join-Path $root "load-tests/$scenario-workload.js" }
+    $scriptPath = Join-Path $root "load-tests/$scenario-workload.js"
     $policyPath = PolicyManifest $policy
     $effRate = EffectiveRate $endpoint
     $effVus = EffectiveMaxVus $endpoint
@@ -235,7 +235,7 @@ function RunK6([string]$policy,[string]$scenario,[string]$endpoint,[int]$repeat 
     }
     $dir = Join-Path $root ("data/$policy/auto-$scenario-$endpoint-$repTag-$runStarted")
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $scriptPath = if ($scenario -eq 'fault') { Join-Path $root 'load-tests/fault-safe-workload.js' } else { Join-Path $root "load-tests/$scenario-workload.js" }
+    $scriptPath = Join-Path $root "load-tests/$scenario-workload.js"
     $outLog = Join-Path $dir 'k6-console.log'
     $errLog = Join-Path $dir 'k6-stderr.log'
     $rawFile = Join-Path $dir 'k6-raw.json'
@@ -397,7 +397,7 @@ if ($status -eq 'complete_exit_unknown') {
 }
 
 try {
-    foreach ($file in @('app/main.py','k8s/base/deployment.yaml','k8s/autoscaling/hpa-cpu.yaml','k8s/autoscaling/keda-custom-raw.yaml','k8s/autoscaling/keda-custom-optimized.yaml','monitoring/service-monitor.yaml','scripts/collect-metrics.py','load-tests/common.js','load-tests/step-workload.js','load-tests/spike-workload.js','load-tests/periodic-workload.js','load-tests/fault-safe-workload.js')) {
+    foreach ($file in @('app/main.py','k8s/base/deployment.yaml','k8s/autoscaling/hpa-cpu.yaml','k8s/autoscaling/keda-custom-raw.yaml','k8s/autoscaling/keda-custom-optimized.yaml','monitoring/service-monitor.yaml','scripts/collect-metrics.py','load-tests/common.js','load-tests/step-workload.js','load-tests/spike-workload.js','load-tests/periodic-workload.js','load-tests/fault-workload.js')) {
         Require (Test-Path (Join-Path $root $file)) "Missing project file: $file"
     }
     $script:kubectl = Tool 'kubectl'

@@ -172,7 +172,7 @@ sequenceDiagram
 
 ### 4.2. Luồng Tình huống Lỗi Quá tải Hàng đợi (Fault Injection / Overload HTTP 503 Flow)
 
-Trình tự xử lý khi tải vượt quá sức chứa hàng đợi (`max_queue_limit = 10`, `work_time = 1.0s` trong kịch bản lỗi `fault-injection.js` / `fault-safe-workload.js`), chứng minh cơ chế **Load Shedding (Fail-fast HTTP 503)** bảo vệ ứng dụng không bị treo hoặc tràn bộ nhớ (`OOMKilled`):
+Trình tự xử lý khi tải vượt quá sức chứa hàng đợi (`max_queue_limit = 10`, `work_time = 1.0s` trong kịch bản lỗi `fault-workload.js`), chứng minh cơ chế **Load Shedding (Fail-fast HTTP 503)** bảo vệ ứng dụng không bị treo hoặc tràn bộ nhớ (`OOMKilled`):
 
 ```mermaid
 sequenceDiagram

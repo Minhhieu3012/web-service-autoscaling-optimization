@@ -10,7 +10,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 QUERIES = {
@@ -45,6 +45,7 @@ def main() -> int:
     parser.add_argument('--step', type=int, default=5)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--timeout', type=float, default=20)
+    parser.add_argument('--strict', action='store_true', help='Fail if core metrics are unavailable')
     args = parser.parse_args()
     if not (0 < args.start < args.end and args.step > 0):
         parser.error('require 0 < start < end and step > 0')
@@ -76,7 +77,7 @@ def main() -> int:
         writer.writeheader()
         for stamp in sorted(rows):
             row = rows[stamp]
-            row['timestamp_utc'] = datetime.fromtimestamp(stamp, timezone.utc).isoformat()
+            row['timestamp_utc'] = datetime.fromtimestamp(stamp, UTC).isoformat()
             writer.writerow(row)
     (args.output / 'prometheus_coverage.json').write_text(
         json.dumps({"queries": QUERIES, "coverage": coverage, "start": args.start,
@@ -89,6 +90,11 @@ def main() -> int:
         print('WARN: kube-state-metrics may be disabled: replicas unavailable.', file=sys.stderr)
     if not coverage['cpu_cores']['available']:
         print('WARN: kubelet/cAdvisor may be disabled: CPU usage unavailable.', file=sys.stderr)
+    if args.strict:
+        missing = [m for m in ('replicas_available', 'cpu_cores', 'memory_bytes') if not coverage[m]['available']]
+        if missing:
+            print(f"ERROR: missing required metrics in --strict mode: {', '.join(missing)}", file=sys.stderr)
+            return 3
     return 0
 
 

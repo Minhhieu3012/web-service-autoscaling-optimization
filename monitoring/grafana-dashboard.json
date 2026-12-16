@@ -52,12 +52,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(http_requests_total{handler=~\"/api/.*\"}[30s]))",
+          "expr": "sum(rate(http_requests_total{namespace=\"default\", service=\"web-service\", handler=~\"/api/.*\"}[30s]))",
           "legendFormat": "Tổng tải yêu cầu (Total RPS)"
         },
         {
           "refId": "B",
-          "expr": "sum(rate(app_processed_jobs_total{status=\"rejected_overload\"}[30s])) or vector(0)",
+          "expr": "sum(rate(app_processed_jobs_total{namespace=\"default\", service=\"web-service\", status=\"rejected_overload\"}[30s])) or vector(0)",
           "legendFormat": "Lỗi quá tải hàng đợi (HTTP 503 / s)"
         }
       ]
@@ -78,17 +78,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(app_queue_length)",
+          "expr": "sum(app_queue_length{namespace=\"default\", service=\"web-service\"})",
           "legendFormat": "Tổng yêu cầu đang chờ (Total Queue Length)"
         },
         {
           "refId": "B",
-          "expr": "avg(app_queue_length)",
+          "expr": "avg(app_queue_length{namespace=\"default\", service=\"web-service\"})",
           "legendFormat": "Trung bình hàng đợi mỗi Pod (Avg Queue / Pod)"
         },
         {
           "refId": "C",
-          "expr": "sum(app_in_flight_requests)",
+          "expr": "sum(app_in_flight_requests{namespace=\"default\", service=\"web-service\"})",
           "legendFormat": "Tổng yêu cầu đang xử lý (Total In-Flight)"
         }
       ]
@@ -136,12 +136,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{handler=~\"/api/.*\"}[30s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{namespace=\"default\", service=\"web-service\", handler=~\"/api/.*\"}[30s])) by (le))",
           "legendFormat": "p95 Độ trễ toàn trình (End-to-End p95 Latency)"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum(rate(app_queue_wait_duration_seconds_bucket[30s])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(app_queue_wait_duration_seconds_bucket{namespace=\"default\", service=\"web-service\"}[30s])) by (le))",
           "legendFormat": "p95 Thời gian nằm chờ trong Queue"
         }
       ]

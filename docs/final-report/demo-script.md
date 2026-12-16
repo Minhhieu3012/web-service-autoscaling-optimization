@@ -32,10 +32,10 @@
 ### PHẦN 1: Kiến trúc Dịch vụ Stateless & Hệ thống Giám sát (Phan Minh Hiếu — 00:00 đến 03:30)
 
 1. **Giới thiệu bài toán & điểm mù của HPA theo CPU (00:00 – 01:00):**
-   * Mở sơ đồ trong [docs/architecture/architecture-and-flows.md](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/architecture/architecture-and-flows.md).
+   * Mở sơ đồ trong [docs/architecture/architecture-and-flows.md](../architecture/architecture-and-flows.md).
    * Nêu ngắn gọn câu hỏi nghiên cứu: Tại sao HPA theo CPU thất bại khi dịch vụ bị nghẽn bởi giới hạn worker/hàng đợi chờ I/O?
 2. **Trình diễn mã nguồn FastAPI & Custom Metrics (01:00 – 02:15):**
-   * Mở [app/main.py](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/app/main.py), chỉ rõ:
+   * Mở [app/main.py](../../app/main.py), chỉ rõ:
      * `MAX_CONCURRENT_WORKERS = 5` (`worker_semaphore = asyncio.Semaphore(5)`).
      * Endpoint `/api/cpu` (tính toán căn bậc hai & lượng giác) và `/api/queue` (xếp hàng chờ vào semaphore, xử lý `work_time`, trả lỗi `HTTP 503` khi `current_waiting >= max_queue_limit`).
    * Tại **Terminal 3**, gọi thử API và xem trực tiếp luồng `/metrics`:
@@ -45,7 +45,7 @@
      (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8000/metrics").Content -split "`n" | Select-String "app_queue_length|app_in_flight_requests|app_processed_jobs_total"
      ```
 3. **Trình diễn ServiceMonitor (`5s`) & Grafana Dashboard (02:15 – 03:30):**
-   * Mở [monitoring/service-monitor.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/monitoring/service-monitor.yaml), giải thích tại sao phải đặt `interval: 5s` (để bắt kịp xung Spike 45s và đồng bộ với KEDA).
+   * Mở [monitoring/service-monitor.yaml](../../monitoring/service-monitor.yaml), giải thích tại sao phải đặt `interval: 5s` (để bắt kịp xung Spike 45s và đồng bộ với KEDA).
    * Chuyển sang trình duyệt **Grafana Dashboard**, giới thiệu 6 panel đồng bộ: (1) Throughput RPS & HTTP 503, (2) Queue Length & In-Flight, (3) Active Replicas, (4) p95 Latency, (5) CPU Usage, (6) RAM Usage.
 
 ---
@@ -60,7 +60,7 @@
      kubectl --context minikube get pods -n keda
      kubectl --context minikube get apiservice v1beta1.external.metrics.k8s.io
      ```
-   * Mở song song [hpa-cpu.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/k8s/autoscaling/hpa-cpu.yaml), [keda-custom-raw.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/k8s/autoscaling/keda-custom-raw.yaml) và [keda-custom-optimized.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/k8s/autoscaling/keda-custom-optimized.yaml).
+   * Mở song song [hpa-cpu.yaml](../../k8s/autoscaling/hpa-cpu.yaml), [keda-custom-raw.yaml](../../k8s/autoscaling/keda-custom-raw.yaml) và [keda-custom-optimized.yaml](../../k8s/autoscaling/keda-custom-optimized.yaml).
    * Giải thích 3 cải tiến trong `keda-custom-optimized.yaml`:
      1. `pollingInterval: 5s`.
      2. Kết hợp 3 triggers: `app_queue_length >= 2`, `app_in_flight_requests >= 4` (80% của 5 workers — mở rộng sớm theo Định luật Little), và `p95 queue wait >= 0.25s`.
@@ -92,7 +92,7 @@
 ### PHẦN 3: Demo Tình huống Lỗi (`HTTP 503`) & Phân tích Dữ liệu Học thuật (Lại Đức Thành — 07:30 đến 11:30)
 
 1. **Demo Tình huống Lỗi Bắt buộc — Quá tải Hàng đợi & Load Shedding HTTP 503 (07:30 – 09:30):**
-   * Mở [load-tests/fault-safe-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/fault-safe-workload.js) (hoặc `fault-injection.js`), giải thích thiết kế tình huống lỗi: ép `WORK_TIME = 1.0s` và hạ trần `MAX_QUEUE_LIMIT = 10` với tốc độ gửi dồn dập.
+   * Mở [load-tests/fault-workload.js](../../load-tests/fault-workload.js), giải thích thiết kế tình huống lỗi: ép `WORK_TIME = 1.0s` và hạ trần `MAX_QUEUE_LIMIT = 10` với tốc độ gửi dồn dập.
    * Thực thi kịch bản lỗi tại **Terminal 3**:
      ```powershell
      .\scripts\run-experiment.ps1 -Policy custom-optimized -Scenario fault -Endpoint queue -Rate 4 -MaxVus 30
@@ -102,7 +102,7 @@
      * Kiểm tra `kubectl --context minikube get pods`: Chứng minh các Pod vẫn `Running` với **`RESTARTS = 0`** (`livenessProbe /health` không bị chết nhờ cơ chế Fail-fast Load Shedding).
 2. **Trình diễn Dữ liệu Thô & Tái lập Bảng, Biểu đồ trong Notebook (09:30 – 11:30):**
    * Mở thư mục `data/` cho thấy cấu trúc lưu trữ đầy đủ (`metadata.json`, `k6-summary.json`, `prometheus_timeseries.csv`, `comparison-before-after.csv`).
-   * Mở [notebooks/analysis.ipynb](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/notebooks/analysis.ipynb), chạy các cell để hiển thị trực tiếp:
+   * Mở [notebooks/analysis.ipynb](../../notebooks/analysis.ipynb), chạy các cell để hiển thị trực tiếp:
      * Bảng tổng hợp `comparison-aggregated.csv` và bảng đối chiếu trước/sau tối ưu `comparison-before-after.csv`.
      * Biểu đồ `tradeoff-*.png` (4 góc: `p95 Latency`, `Error Rate`, `Cost per 1k Requests`, `Scale-out Reaction & Flapping Count`) và biểu đồ đồng bộ 3 tầng `replicas-*.png` (có đầy đủ tên trục, đơn vị, điều kiện đo và số lần lặp $n$).
    * Kết luận trả lời Câu hỏi nghiên cứu và nêu rõ giới hạn áp dụng.

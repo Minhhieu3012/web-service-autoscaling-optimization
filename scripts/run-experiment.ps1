@@ -24,11 +24,12 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 $k6=Get-Command k6 -ErrorAction Stop
 $python=Get-Command python -ErrorAction Stop
 $script=Join-Path $root ("load-tests/$Scenario-workload.js")
-if ($Scenario -eq 'fault') { $script=Join-Path $root 'load-tests/fault-injection.js'; $Endpoint='queue'; $WorkTime=1.0; $MaxQueueLimit=10 }
+if ($Scenario -eq 'fault') { $Endpoint='queue'; $WorkTime=1.0; $MaxQueueLimit=10 }
 if (!(Test-Path $script)) { throw "Missing k6 script: $script" }
 $env:BASE_URL=$BaseUrl
 $env:ENDPOINT=$Endpoint
 $env:RATE=[string]$Rate
+if ($Scenario -eq 'fault') { $env:FAULT_RATE=[string]$Rate }
 $env:MAX_VUS=[string]$MaxVus
 $env:ITERATIONS=[string]$Iterations
 $env:WORK_TIME=[string]$WorkTime

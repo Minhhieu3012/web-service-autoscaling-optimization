@@ -127,16 +127,16 @@ $$T_{\text{scale\_out}} = \tau_{\text{metric\_scrape}} + \tau_{\text{scaler\_pol
 
 | Mã yêu cầu | Nội dung yêu cầu của đề cương | Thành phần hiện thực trong dự án | Tệp minh chứng trong kho mã nguồn |
 | :--- | :--- | :--- | :--- |
-| **REQ-01** | Dịch vụ stateless có endpoint tạo tải CPU và endpoint mô phỏng hàng đợi | Ứng dụng FastAPI với `/api/cpu`, `/api/queue` (`asyncio.Semaphore(5)`), `/health`, `/metrics` | [app/main.py](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/app/main.py), [deployment.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/k8s/base/deployment.yaml) |
-| **REQ-02** | So sánh chính sách theo CPU và chính sách theo chỉ số tùy chỉnh (trước & sau tối ưu) | 3 manifest: HPA CPU (`70%`), KEDA Raw (`queue >= 3`, poll `30s`), KEDA Optimized (3 triggers, poll `5s`, hysteresis `60s`) | [hpa-cpu.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/k8s/autoscaling/hpa-cpu.yaml), [keda-custom-raw.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/k8s/autoscaling/keda-custom-raw.yaml), [keda-custom-optimized.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/k8s/autoscaling/keda-custom-optimized.yaml) |
-| **REQ-03** | Chạy cùng workload dạng bậc thang, spike, chu kỳ và tình huống lỗi | 4 kịch bản Grafana k6 dùng `ramping-arrival-rate` và `constant-arrival-rate` | [step-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/step-workload.js), [spike-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/spike-workload.js), [periodic-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/periodic-workload.js), [fault-safe-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/fault-safe-workload.js) |
-| **REQ-04** | Dashboard thể hiện đồng bộ tải, số bản sao và độ trễ | Grafana Dashboard 6 panels + ServiceMonitor chu kỳ `5s` | [grafana-dashboard.json](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/monitoring/grafana-dashboard.json), [service-monitor.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/monitoring/service-monitor.yaml) |
-| **REQ-05** | Thu thập dữ liệu thô CSV/JSON và tái tạo bảng, biểu đồ có tên trục, đơn vị, điều kiện đo, số lần lặp | Script thu thập Prometheus Range API + Jupyter Notebook phân tích tự động | [collect-metrics.py](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/scripts/collect-metrics.py), [analysis.ipynb](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/notebooks/analysis.ipynb) |
-| **REQ-06** | Hướng dẫn tái lập, dọn tài nguyên, ước tính chi phí và bảo mật | Tài liệu hướng dẫn chi tiết và script PowerShell có chế độ Dry-Run an toàn | [reproducibility-guide.md](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/reproducibility-guide.md), [cost-and-security.md](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/cost-and-security.md), [cleanup.ps1](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/scripts/cleanup.ps1) |
+| **REQ-01** | Dịch vụ stateless có endpoint tạo tải CPU và endpoint mô phỏng hàng đợi | Ứng dụng FastAPI với `/api/cpu`, `/api/queue` (`asyncio.Semaphore(5)`), `/health`, `/metrics` | [app/main.py](../../app/main.py), [deployment.yaml](../../k8s/base/deployment.yaml) |
+| **REQ-02** | So sánh chính sách theo CPU và chính sách theo chỉ số tùy chỉnh (trước & sau tối ưu) | 3 manifest: HPA CPU (`70%`), KEDA Raw (`queue >= 3`, poll `30s`), KEDA Optimized (3 triggers, poll `5s`, hysteresis `60s`) | [hpa-cpu.yaml](../../k8s/autoscaling/hpa-cpu.yaml), [keda-custom-raw.yaml](../../k8s/autoscaling/keda-custom-raw.yaml), [keda-custom-optimized.yaml](../../k8s/autoscaling/keda-custom-optimized.yaml) |
+| **REQ-03** | Chạy cùng workload dạng bậc thang, spike, chu kỳ và tình huống lỗi | 4 kịch bản Grafana k6 dùng `ramping-arrival-rate` và `constant-arrival-rate` | [step-workload.js](../../load-tests/step-workload.js), [spike-workload.js](../../load-tests/spike-workload.js), [periodic-workload.js](../../load-tests/periodic-workload.js), [fault-workload.js](../../load-tests/fault-workload.js) |
+| **REQ-04** | Dashboard thể hiện đồng bộ tải, số bản sao và độ trễ | Grafana Dashboard 6 panels + ServiceMonitor chu kỳ `5s` | [grafana-dashboard.json](../../monitoring/grafana-dashboard.json), [service-monitor.yaml](../../monitoring/service-monitor.yaml) |
+| **REQ-05** | Thu thập dữ liệu thô CSV/JSON và tái tạo bảng, biểu đồ có tên trục, đơn vị, điều kiện đo, số lần lặp | Script thu thập Prometheus Range API + Jupyter Notebook phân tích tự động | [collect-metrics.py](../../scripts/collect-metrics.py), [analysis.ipynb](../../notebooks/analysis.ipynb) |
+| **REQ-06** | Hướng dẫn tái lập, dọn tài nguyên, ước tính chi phí và bảo mật | Tài liệu hướng dẫn chi tiết và script PowerShell có chế độ Dry-Run an toàn | [reproducibility-guide.md](../reproducibility-guide.md), [cost-and-security.md](../cost-and-security.md), [cleanup.ps1](../../scripts/cleanup.ps1) |
 
 ### 3.2. Thiết kế Dịch vụ Web Stateless và Chỉ số Tùy chỉnh (Custom Metrics)
 
-Ứng dụng [app/main.py](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/app/main.py) được viết bằng Python FastAPI, hoàn toàn không lưu trạng thái phiên (stateless) giữa các yêu cầu và xuất các chỉ số Prometheus tại `/metrics`:
+Ứng dụng [app/main.py](../../app/main.py) được viết bằng Python FastAPI, hoàn toàn không lưu trạng thái phiên (stateless) giữa các yêu cầu và xuất các chỉ số Prometheus tại `/metrics`:
 
 | Tên chỉ số Prometheus | Kiểu (Type) | Ý nghĩa đo lường & Vai trò trong Autoscaling |
 | :--- | :--- | :--- |
@@ -148,7 +148,7 @@ $$T_{\text{scale\_out}} = \tau_{\text{metric\_scrape}} + \tau_{\text{scaler\_pol
 
 ### 3.3. Thiết kế 3 Chính sách Co giãn Đối chứng
 
-| Thuộc tính | Chính sách 1: `baseline-cpu` ([hpa-cpu.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/k8s/autoscaling/hpa-cpu.yaml)) | Chính sách 2: `custom-unoptimized` ([keda-custom-raw.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/k8s/autoscaling/keda-custom-raw.yaml)) | Chính sách 3: `custom-optimized` ([keda-custom-optimized.yaml](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/k8s/autoscaling/keda-custom-optimized.yaml)) |
+| Thuộc tính | Chính sách 1: `baseline-cpu` ([hpa-cpu.yaml](../../k8s/autoscaling/hpa-cpu.yaml)) | Chính sách 2: `custom-unoptimized` ([keda-custom-raw.yaml](../../k8s/autoscaling/keda-custom-raw.yaml)) | Chính sách 3: `custom-optimized` ([keda-custom-optimized.yaml](../../k8s/autoscaling/keda-custom-optimized.yaml)) |
 | :--- | :--- | :--- | :--- |
 | **Bộ điều khiển** | Kubernetes HPA v2 (`metrics.k8s.io`) | KEDA `ScaledObject` (`external.metrics.k8s.io`) | KEDA `ScaledObject` (`external.metrics.k8s.io`) |
 | **Giới hạn bản sao** | `minReplicas: 1`, `maxReplicas: 3` | `minReplicaCount: 1`, `maxReplicaCount: 3` | `minReplicaCount: 1`, `maxReplicaCount: 3` |
@@ -159,7 +159,7 @@ $$T_{\text{scale\_out}} = \tau_{\text{metric\_scrape}} + \tau_{\text{scaler\_pol
 
 ### 3.4. Thiết kế Kịch bản Tải Thực nghiệm và Kiểm soát Biến
 
-Để đảm bảo tính khách quan khoa học, trước mỗi lượt đo, script [run-all-experiments.ps1](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/scripts/run-all-experiments.ps1) thực hiện quy trình chuẩn hóa trạng thái ban đầu:
+Để đảm bảo tính khách quan khoa học, trước mỗi lượt đo, script [run-all-experiments.ps1](../../scripts/run-all-experiments.ps1) thực hiện quy trình chuẩn hóa trạng thái ban đầu:
 1. Gỡ bỏ chính sách co giãn cũ, chờ tài nguyên HPA/ScaledObject giải phóng hoàn toàn.
 2. Đưa `Deployment/web-service` về đúng `1` bản sao (`--replicas=1`) và chờ `rollout status` hoàn tất.
 3. Kiểm tra dung lượng bộ nhớ trống của máy chủ Windows và container Minikube trước khi áp dụng chính sách mới.
@@ -169,10 +169,10 @@ $$T_{\text{scale\_out}} = \tau_{\text{metric\_scrape}} + \tau_{\text{scaler\_pol
 
 | Kịch bản | Tệp kịch bản | Tổng thời lượng | Quy luật biến thiên tốc độ yêu cầu đến $\lambda(t)$ | Mục đích kiểm chứng |
 | :--- | :--- | :---: | :--- | :--- |
-| **1. Bậc thang (`step`)** | [step-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/step-workload.js) | `240s` | `30s` $\to 1R$; `60s` $\to 2R$; `60s` $\to 4R$; `60s` $\to 2R$; `30s` $\to 1R$ | Đánh giá khả năng bám sát mức tải tăng/giảm tuần tự theo từng nấc công suất. |
-| **2. Xung đột biến (`spike`)** | [spike-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/spike-workload.js) | `145s` | `30s` giữ $1R$; tăng vọt lên $6R$ trong `5s` và giữ `45s`; hạ về $1R$ trong `5s` và giữ `60s` | Đánh giá tốc độ phản ứng `scale_out_s`, khả năng hấp thụ xung tải gấp 6 lần và tốc độ thu hồi bản sao sau khi xung kết thúc. |
-| **3. Chu kỳ (`periodic`)** | [periodic-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/periodic-workload.js) | `300s` | Lặp lại **3 chu kỳ sóng** (mỗi chu kỳ `100s`):<br>- Đỉnh sóng (`50s`): `20s` tăng lên $4R$ + `30s` giữ ở $4R$<br>- Vùng trũng (`50s`): `20s` giảm về $1R$ + `30s` giữ ở $1R$ | Kiểm chứng hiệu quả chống dao động (**Flapping Prevention**) của cửa sổ ổn định `stabilizationWindowSeconds: 60s` qua 2 vùng trũng `50s`. |
-| **4. Tình huống lỗi (`fault`)** | [fault-safe-workload.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/fault-safe-workload.js) / [fault-injection.js](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/load-tests/fault-injection.js) | `90s` | Tải hằng số cường độ cao với `work_time = 1.0s` và `max_queue_limit = 10` | Chứng minh cơ chế bảo vệ quá tải trả về `HTTP 503` (Load Shedding), ghi nhận metric `rejected_overload` và khả năng tự phục hồi. |
+| **1. Bậc thang (`step`)** | [step-workload.js](../../load-tests/step-workload.js) | `240s` | `30s` $\to 1R$; `60s` $\to 2R$; `60s` $\to 4R$; `60s` $\to 2R$; `30s` $\to 1R$ | Đánh giá khả năng bám sát mức tải tăng/giảm tuần tự theo từng nấc công suất. |
+| **2. Xung đột biến (`spike`)** | [spike-workload.js](../../load-tests/spike-workload.js) | `145s` | `30s` giữ $1R$; tăng vọt lên $6R$ trong `5s` và giữ `45s`; hạ về $1R$ trong `5s` và giữ `60s` | Đánh giá tốc độ phản ứng `scale_out_s`, khả năng hấp thụ xung tải gấp 6 lần và tốc độ thu hồi bản sao sau khi xung kết thúc. |
+| **3. Chu kỳ (`periodic`)** | [periodic-workload.js](../../load-tests/periodic-workload.js) | `300s` | Lặp lại **3 chu kỳ sóng** (mỗi chu kỳ `100s`):<br>- Đỉnh sóng (`50s`): `20s` tăng lên $4R$ + `30s` giữ ở $4R$<br>- Vùng trũng (`50s`): `20s` giảm về $1R$ + `30s` giữ ở $1R$ | Kiểm chứng hiệu quả chống dao động (**Flapping Prevention**) của cửa sổ ổn định `stabilizationWindowSeconds: 60s` qua 2 vùng trũng `50s`. |
+| **4. Tình huống lỗi (`fault`)** | [fault-workload.js](../../load-tests/fault-workload.js) | `90s` | Tải hằng số cường độ cao với `work_time = 1.0s` và `max_queue_limit = 10` | Chứng minh cơ chế bảo vệ quá tải trả về `HTTP 503` (Load Shedding), ghi nhận metric `rejected_overload` và khả năng tự phục hồi. |
 
 *(Trong đó: với endpoint `cpu`, $R = 1\text{ req/s}$, `Iterations = 1,000,000`; với endpoint `queue`, $R = 4\text{ req/s}$, `WorkTime = 0.5s`, `MaxQueueLimit = 20` — được tính toán theo Định luật Little ở Mục 2.3 để tải nền $1R = 4\text{ req/s}$ chạy vừa trên 1 Pod và tải đỉnh $4R = 16\text{ req/s}$, $6R = 24\text{ req/s}$ vượt ngưỡng bão hòa $10\text{ req/s}$ của 1 Pod).*
 
@@ -184,11 +184,11 @@ $$T_{\text{scale\_out}} = \tau_{\text{metric\_scrape}} + \tau_{\text{scaler\_pol
 
 Các bằng chứng log hệ thống đã thu thập trực tiếp từ cụm Minikube trong quá trình tích hợp và chạy thử nghiệm được lưu trữ tại:
 1. **Minh chứng KEDA ScaledObject & HPA hoạt động thực tế:**
-   * [docs/final-report/evidence/h07-scaledobject.txt](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/final-report/evidence/h07-scaledobject.txt): Xác nhận `ScaledObject/web-service-keda-custom-raw` ở trạng thái `Ready = True`, `HPAActive = True`, đăng ký thành công external metric `s0-prometheus`.
-   * [docs/final-report/evidence/h07-hpa.txt](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/final-report/evidence/h07-hpa.txt): Ghi nhận sự kiện `Normal SuccessfulRescale: New size: 3; reason: external metric s0-prometheus above target` và trạng thái `ScaleDownStabilized` khi tải giảm.
-   * [docs/final-report/evidence/h07-keda-load.txt](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/final-report/evidence/h07-keda-load.txt): Log 24 luồng worker gửi tải đồng thời vào `/api/queue` kích hoạt KEDA mở rộng từ `1` lên `3` bản sao với `failures = 0`.
+   * [docs/final-report/evidence/h07-scaledobject.txt](evidence/h07-scaledobject.txt): Xác nhận `ScaledObject/web-service-keda-custom-raw` ở trạng thái `Ready = True`, `HPAActive = True`, đăng ký thành công external metric `s0-prometheus`.
+   * [docs/final-report/evidence/h07-hpa.txt](evidence/h07-hpa.txt): Ghi nhận sự kiện `Normal SuccessfulRescale: New size: 3; reason: external metric s0-prometheus above target` và trạng thái `ScaleDownStabilized` khi tải giảm.
+   * [docs/final-report/evidence/h07-keda-load.txt](evidence/h07-keda-load.txt): Log 24 luồng worker gửi tải đồng thời vào `/api/queue` kích hoạt KEDA mở rộng từ `1` lên `3` bản sao với `failures = 0`.
 2. **Minh chứng dữ liệu đo kịch bản Bậc thang trên HPA CPU (`step/cpu`):**
-   * Lưu tại [data/baseline-cpu/auto-step-cpu-20261109-134818/](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/data/baseline-cpu/auto-step-cpu-20261109-134818/k6-summary.json): Hoàn thành `240s` thực nghiệm với `524` yêu cầu, tỷ lệ lỗi `0%`, độ trễ trung vị `126.02 ms`, `p95 = 150.29 ms`, và thu thập đầy đủ 57 mẫu chuỗi thời gian `prometheus_timeseries.csv` (độ phủ 7/7 chỉ số đạt 100% trong `prometheus_coverage.json`).
+   * Lưu tại [data/baseline-cpu/auto-step-cpu-20261109-134818/](../../data/baseline-cpu/auto-step-cpu-20261109-134818/k6-summary.json): Hoàn thành `240s` thực nghiệm với `524` yêu cầu, tỷ lệ lỗi `0%`, độ trễ trung vị `126.02 ms`, `p95 = 150.29 ms`, và thu thập đầy đủ 57 mẫu chuỗi thời gian `prometheus_timeseries.csv` (độ phủ 7/7 chỉ số đạt 100% trong `prometheus_coverage.json`).
 
 ### 4.2. Phân tích Cơ chế và Giải thích Nguyên nhân Hiện tượng Quan sát được
 
@@ -233,7 +233,7 @@ Dựa trên mô hình lý thuyết Chương 2 và dữ liệu thực nghiệm, n
 
 ### 5.1. Quản trị Chi phí và Danh mục Rủi ro Bảo mật Còn lại
 
-*(Chi tiết định lượng xem tại tài liệu chuyên đề [docs/cost-and-security.md](file:///d:/UTH-Tai%20Lieu%20Dien%20Toan%20Dam%20May/web-service-autoscaling-optimization/docs/cost-and-security.md))*.
+*(Chi tiết định lượng xem tại tài liệu chuyên đề [docs/cost-and-security.md](../cost-and-security.md))*.
 
 1. **Ước tính và Kiểm soát Chi phí:**
    * **Môi trường thực nghiệm:** Chạy 100% trên Minikube cục bộ, chi phí dịch vụ đám mây bằng **\$0**. Đã áp dụng tối ưu hóa footprint bộ giám sát (tắt Alertmanager, node-exporter, default dashboards, giới hạn `retention: 3h`) giúp toàn bộ cụm hoạt động ổn định trong giới hạn `3072 MiB` RAM.

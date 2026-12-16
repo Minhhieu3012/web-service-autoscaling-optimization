@@ -5,8 +5,8 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 
 export const applicationErrors = new Rate('app_error_rate');
 export const overloadResponses = new Counter('overload_503_total');
-export const queueWait = new Trend('queue_wait_seconds', true);
-export const appProcessing = new Trend('app_processing_seconds', true);
+export const queueWait = new Trend('queue_wait_seconds', false);
+export const appProcessing = new Trend('app_processing_seconds', false);
 
 function numberEnv(name, fallback, min, max) {
   const value = __ENV[name] === undefined ? fallback : Number(__ENV[name]);

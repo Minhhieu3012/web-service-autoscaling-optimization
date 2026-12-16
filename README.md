@@ -38,13 +38,13 @@ Hệ thống vận hành 100% trên cụm cục bộ (gói miễn phí, chi phí
 | **Hệ điều hành** | `Windows 10/11 (64-bit)` | Máy chủ vật lý chạy thực nghiệm |
 | **Git** | `2.47.1.windows.1` | Quản lý phiên bản mã nguồn, nhánh và lịch sử đóng góp |
 | **Docker Desktop / Engine** | `Docker Desktop 4.97.0 / Engine 29.9.2` | Đóng gói container image và làm driver cho cụm Minikube |
-| **Minikube** | `v1.39.0 (Kubernetes v1.37.0)` | Khởi tạo cụm Kubernetes cục bộ (2 vCPU, 3072 MiB RAM) |
+| **Minikube** | `v1.39.0 (Kubernetes v1.35.0 mặc định trong setup-cluster.ps1; kiểm thử tới v1.37.0)` | Khởi tạo cụm Kubernetes cục bộ (2 vCPU, 3072 MiB RAM) |
 | **kubectl** | `v1.34.1 – v1.36.1` | Giao tiếp và quản trị cụm Kubernetes |
 | **Helm** | `v4.3.1+gc0d08d0` | Quản lý gói cài đặt Monitoring Stack và KEDA |
 | **kube-prometheus-stack** | `Helm Chart 92.16.1` | Triển khai Prometheus (`scrapeInterval: 5s`), Grafana & kube-state-metrics |
 | **KEDA** | `Helm Chart 2.21.0` | Bộ điều khiển co giãn hướng sự kiện (`ScaledObject` & External Metrics API) |
 | **Grafana k6** | `v1.1.0 (go1.24.4, windows/amd64)` | Giả lập 4 kịch bản tải: Bậc thang (`step`), Xung (`spike`), Chu kỳ (`periodic`), Lỗi (`fault`) |
-| **Python & FastAPI** | `Python 3.11 (FastAPI 0.111.0)` | Dịch vụ web stateless (`/api/cpu`, `/api/queue`, `/health`, `/metrics`) |
+| **Python & FastAPI** | `Python 3.11 (FastAPI 0.115.6)` | Dịch vụ web stateless (`/api/cpu`, `/api/queue`, `/health`, `/metrics`) |
 | **Jupyter / Pandas / Matplotlib** | `Python venv (.venv)` | Phân tích dữ liệu đo thô CSV/JSON và tái tạo bộ biểu đồ chuẩn học thuật |
 
 ---
@@ -53,6 +53,8 @@ Hệ thống vận hành 100% trên cụm cục bộ (gói miễn phí, chi phí
 
 ```text
 web-service-autoscaling-optimization/
+├── .github/workflows/
+│   └── ci.yml                              # GitHub Actions CI (ruff check, pytest, docker build)
 ├── app/                                    # Mã nguồn dịch vụ Web Stateless (FastAPI) & Dockerfile
 │   ├── Dockerfile                          # Đóng gói container Python 3.11-slim (non-root / stateless)
 │   ├── main.py                             # Endpoints /api/cpu, /api/queue, /health, /metrics
@@ -75,8 +77,7 @@ web-service-autoscaling-optimization/
 │   ├── step-workload.js                    # Kịch bản tải Bậc thang (240s: 1x -> 2x -> 4x -> 2x -> 1x)
 │   ├── spike-workload.js                   # Kịch bản tải Xung đột biến (145s: 1x -> 6x -> 1x)
 │   ├── periodic-workload.js                # Kịch bản tải Chu kỳ (300s: 3 đợt sóng 4x xen kẽ vùng trũng 50s)
-│   ├── fault-injection.js                  # Kịch bản ép lỗi quá tải hàng đợi cường độ cao (HTTP 503)
-│   └── fault-safe-workload.js              # Kịch bản ép lỗi quá tải có giới hạn VUs an toàn cho máy cá nhân
+│   └── fault-workload.js                   # Kịch bản ép lỗi quá tải hàng đợi HTTP 503 (cấu hình FAULT_RATE & MAX_VUS)
 ├── scripts/                                # Kịch bản tự động hóa hạ tầng & điều phối thực nghiệm
 │   ├── setup-cluster.ps1                   # Khởi tạo Minikube, bật Metrics Server và kiểm tra sức khỏe cụm
 │   ├── run-experiment.ps1                  # Chạy 1 lượt thực nghiệm đơn lẻ và thu thập số liệu
@@ -101,6 +102,10 @@ web-service-autoscaling-optimization/
 │   │   └── evidence/                       # Minh chứng trạng thái HPA/KEDA thực tế trên cụm
 │   ├── reproducibility-guide.md            # Hướng dẫn cài đặt và tái lập thực nghiệm từng bước
 │   └── cost-and-security.md                # Phân tích chi phí tài nguyên (ReplicaSeconds) và bảo mật
+├── tests/                                  # Bộ kiểm thử đơn vị (pytest)
+│   ├── test_app.py                         # Kiểm thử endpoint FastAPI, tải hàng đợi 503 & hủy kết nối
+│   └── test_collect_metrics.py             # Kiểm thử thu thập Prometheus & chế độ --strict
+├── requirements-dev.txt                    # Thư viện kiểm thử và phân tích dữ liệu (pytest, httpx, pandas...)
 ├── .gitignore
 └── README.md
 ```

@@ -2,6 +2,7 @@ import asyncio
 import math
 import os
 import time
+
 from fastapi import FastAPI, HTTPException, Query
 from prometheus_client import Counter, Gauge, Histogram
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -42,9 +43,16 @@ QUEUE_WAIT_DURATION = Histogram(
 # Tự động gắn bộ thu thập chuẩn (độ trễ p95, throughput, error rate)
 Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
+def parse_max_concurrent_workers(raw: str) -> int:
+    value = int(raw)
+    if value < 1:
+        raise ValueError("MAX_CONCURRENT_WORKERS must be >= 1")
+    return value
+
+
 # Đọc số lượng worker đồng thời từ biến môi trường
 # Giúp dễ dàng thay đổi tham số thực nghiệm từ file deployment.yaml của Kubernetes
-MAX_CONCURRENT_WORKERS = int(os.getenv("MAX_CONCURRENT_WORKERS", "5"))
+MAX_CONCURRENT_WORKERS = parse_max_concurrent_workers(os.getenv("MAX_CONCURRENT_WORKERS", "5"))
 worker_semaphore = asyncio.Semaphore(MAX_CONCURRENT_WORKERS)
 # shortcut: in-memory counter/semaphore requires 1 uvicorn worker per pod; move to Redis for multi-worker
 _waiting_in_queue = 0

@@ -51,7 +51,7 @@ Trong các giai đoạn sau, ứng dụng FastAPI sẽ được triển khai th�
 | Docker backend | Hyper-V |
 | Giới hạn Docker | 4 GiB RAM, 4 CPU |
 | Minikube | v1.39.0 |
-| Kubernetes cluster đã kiểm thử | v1.37.0 |
+| Kubernetes cluster | v1.35.0 (mặc định trong setup-cluster.ps1; kiểm thử tới v1.37.0) |
 | Minikube profile | minikube |
 | Minikube driver | docker |
 | Minikube CPU | 2 CPU |
@@ -134,8 +134,7 @@ load-tests/
     step-workload.js
     spike-workload.js
     periodic-workload.js
-    fault-injection.js
-    fault-safe-workload.js
+    fault-workload.js
 
 scripts/
     setup-cluster.ps1
