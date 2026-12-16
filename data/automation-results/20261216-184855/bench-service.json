@@ -1,0 +1,27 @@
+{
+  "apiVersion": "v1",
+  "spec": {
+    "ports": [
+      {
+        "port": 8000,
+        "targetPort": 8000,
+        "name": "http",
+        "protocol": "TCP"
+      }
+    ],
+    "selector": {
+      "app.kubernetes.io/name": "web-service-autoscaling",
+      "app.kubernetes.io/component": "api"
+    },
+    "type": "NodePort"
+  },
+  "kind": "Service",
+  "metadata": {
+    "namespace": "default",
+    "name": "web-service-bench",
+    "labels": {
+      "autoscaling-automation": "temporary",
+      "app.kubernetes.io/part-of": "web-service-autoscaling-optimization"
+    }
+  }
+}

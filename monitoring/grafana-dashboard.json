@@ -115,7 +115,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(up{service=\"web-service\"})",
+          "expr": "sum(up{namespace=\"default\", service=\"web-service\"})",
           "legendFormat": "Số bản sao thực tế (Active Replicas)"
         }
       ]

@@ -1,0 +1,17 @@
+{
+  "key": "baseline-cpu-spike-queue-r01-665971b0d791975e",
+  "policy": "baseline-cpu",
+  "scenario": "spike",
+  "endpoint": "queue",
+  "repeat": 1,
+  "status": "complete",
+  "out": "D:\\web-service-autoscaling-optimization\\data\\baseline-cpu\\auto-spike-queue-r01-20261216-184855",
+  "k6_exit_code": 0,
+  "collector_exit_code": 0,
+  "safety_stop": null,
+  "k6_summary": "D:\\web-service-autoscaling-optimization\\data\\baseline-cpu\\auto-spike-queue-r01-20261216-184855\\k6-summary.json",
+  "prometheus_csv": "D:\\web-service-autoscaling-optimization\\data\\baseline-cpu\\auto-spike-queue-r01-20261216-184855\\prometheus_timeseries.csv",
+  "started_unix": 1797422273,
+  "ended_unix": 1797422423,
+  "load_balanced": true
+}

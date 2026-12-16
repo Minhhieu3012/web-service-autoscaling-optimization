@@ -155,13 +155,6 @@ if (-not $Execute) {
     return
 }
 
-# Remove any active KEDA ScaledObjects/ScaledJobs before uninstalling KEDA operator so finalizers complete cleanly.
-if (@($installedTargets | Where-Object {
-    $_.Release -eq "keda"
-}).Count -gt 0) {
-    Remove-KedaWorkloads
-}
-
 Write-Host ""
 Write-Warning "The selected Helm releases will be uninstalled."
 Write-Warning "Source code, Docker, Minikube and namespaces will be preserved."
@@ -171,6 +164,13 @@ $confirmation = Read-Host "Type UNINSTALL to continue"
 if ($confirmation -cne "UNINSTALL") {
     Write-Host "[CANCELLED] No resources were deleted."
     return
+}
+
+# Remove any active KEDA ScaledObjects/ScaledJobs before uninstalling KEDA operator so finalizers complete cleanly.
+if (@($installedTargets | Where-Object {
+    $_.Release -eq "keda"
+}).Count -gt 0) {
+    Remove-KedaWorkloads
 }
 
 foreach ($target in $installedTargets) {

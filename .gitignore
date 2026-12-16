@@ -77,3 +77,4 @@ desktop.ini
 *.temp
 *.swp
 *.bak
+**/k6-raw.json

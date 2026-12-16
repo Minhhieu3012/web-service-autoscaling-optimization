@@ -1,0 +1,17 @@
+{
+  "key": "custom-optimized-step-cpu-r01-2b3c76c198bb9294",
+  "policy": "custom-optimized",
+  "scenario": "step",
+  "endpoint": "cpu",
+  "repeat": 1,
+  "status": "complete",
+  "out": "D:\\web-service-autoscaling-optimization\\data\\custom-optimized\\auto-step-cpu-r01-20261216-184855",
+  "k6_exit_code": 0,
+  "collector_exit_code": 0,
+  "safety_stop": null,
+  "k6_summary": "D:\\web-service-autoscaling-optimization\\data\\custom-optimized\\auto-step-cpu-r01-20261216-184855\\k6-summary.json",
+  "prometheus_csv": "D:\\web-service-autoscaling-optimization\\data\\custom-optimized\\auto-step-cpu-r01-20261216-184855\\prometheus_timeseries.csv",
+  "started_unix": 1797423963,
+  "ended_unix": 1797424211,
+  "load_balanced": true
+}

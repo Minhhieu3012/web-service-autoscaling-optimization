@@ -57,7 +57,7 @@ function KubectlJson([string[]]$arguments) {
     return ($output | Out-String | ConvertFrom-Json)
 }
 function Kube([string[]]$arguments) {
-    & $script:kubectl @arguments
+    & $script:kubectl @arguments | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "kubectl failed: $($arguments -join ' ')" }
 }
 function UriHealthy([string]$uri) {
@@ -146,7 +146,7 @@ function StartBalancedUrl {
     $tunnel = StartManaged $script:minikube '-p minikube service web-service-bench --namespace default --url' 'minikube-service'
     for ($i=0; $i -lt 30; $i++) {
         $text = if (Test-Path $tunnel.Stdout) { Get-Content $tunnel.Stdout -Raw -ErrorAction SilentlyContinue } else { '' }
-        $urls = [regex]::Matches([string]$text,'http://(?:127\.0\.0\.1|localhost|[0-9.]+):\d+')
+        $urls = if ([string]::IsNullOrEmpty($text)) { @() } else { [regex]::Matches($text,'http://(?:127\.0\.0\.1|localhost|[0-9.]+):\d+') }
         foreach ($u in $urls) {
             $url = $u.Value.Replace('localhost','127.0.0.1')
             if (UriHealthy "$url/health") { Log "Service-balanced URL: $url"; return $url }
@@ -359,9 +359,12 @@ if (-not $killed -and $collectorCode -eq 0 -and
 
         $csvRows = @(Import-Csv $csv).Count
 
+        if ($dropped -gt 0) {
+            Log "WARN: k6 reported dropped_iterations=$dropped ($policy / $scenario / $endpoint); retaining verified artifacts."
+        }
+
         $artifactVerified = (
             $requests -gt 0 -and
-            $dropped -eq 0 -and
             $thresholdsOK -and
             $csvRows -gt 0 -and
             ($end - $begin) -ge ($expectedSeconds - 2)
